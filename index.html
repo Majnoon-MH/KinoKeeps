@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <meta name="description" content="آرشیو شخصی فیلم و سریال؛ آفلاین، خصوصی و متن‌باز">
+  <title>Frame — آرشیو فیلم و سریال</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#home" aria-label="صفحه اصلی Frame">
+        <span class="brand-mark">F</span>
+        <span><strong>FRAME</strong><small>PERSONAL WATCH ARCHIVE</small></span>
+      </a>
+      <div class="side-label">کتابخانه</div>
+      <nav class="nav-list" aria-label="ناوبری اصلی">
+        <button class="nav-link active" data-view="all"><span class="nav-icon">▦</span> همه عناوین <span class="nav-count" id="nav-all">0</span></button>
+        <button class="nav-link" data-view="watchlist"><span class="nav-icon">＋</span> برای تماشا <span class="nav-count" id="nav-watchlist">0</span></button>
+        <button class="nav-link" data-view="watching"><span class="nav-icon">◷</span> در حال تماشا <span class="nav-count" id="nav-watching">0</span></button>
+        <button class="nav-link" data-view="watched"><span class="nav-icon">✓</span> تماشا شده <span class="nav-count" id="nav-watched">0</span></button>
+        <button class="nav-link" data-view="paused"><span class="nav-icon">Ⅱ</span> متوقف‌شده <span class="nav-count" id="nav-paused">0</span></button>
+        <button class="nav-link" data-view="ended"><span class="nav-icon">▣</span> پایان‌یافته <span class="nav-count" id="nav-ended">0</span></button>
+      </nav>
+      <div class="side-label side-label-spaced">ابزارها</div>
+      <nav class="nav-list">
+        <button class="nav-link" id="settings-open"><span class="nav-icon">⚙</span> تنظیمات و اتصال TMDB</button>
+        <button class="nav-link" id="export-side"><span class="nav-icon">⇩</span> پشتیبان‌گیری</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-card"><span class="privacy-dot"></span><div><strong>اطلاعاتت خصوصی می‌ماند</strong><small>ذخیره محلی و پشتیبان خصوصی</small></div></div>
+        <div class="version">FRAME · نسخه ۱.۳</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="باز کردن منو">☰</button>
+        <div class="breadcrumb"><span>کتابخانه من</span><i>/</i><strong id="breadcrumb-title">همه عناوین</strong></div>
+        <div class="top-actions">
+          <span class="offline-pill"><span></span> ذخیره محلی</span>
+          <button class="icon-button" id="settings-top" aria-label="تنظیمات" title="تنظیمات">⚙</button>
+          <button class="primary-button" id="add-top"><span>＋</span> افزودن عنوان</button>
+        </div>
+      </header>
+
+      <section class="content" id="home">
+        <div class="welcome-row">
+          <div><div class="eyebrow">YOUR PERSONAL CINEMA</div><h1>آرشیو تماشای من<span class="title-dot">.</span></h1><p>تمام فیلم‌ها و سریال‌هایت، مرتب و همیشه در دسترس.</p></div>
+          <div class="welcome-actions"><button class="secondary-button" id="import-btn">⇧ وارد کردن آرشیو</button><button class="primary-button" id="add-main">＋ عنوان جدید</button></div>
+        </div>
+
+        <section class="stats-grid" aria-label="آمار آرشیو">
+          <article class="stat-card"><div class="stat-top"><span>کل عناوین</span><span class="stat-symbol">▦</span></div><strong id="stat-total">۰</strong><small>فیلم و سریال</small></article>
+          <article class="stat-card"><div class="stat-top"><span>تماشا شده</span><span class="stat-symbol green">✓</span></div><strong id="stat-watched">۰</strong><small>فیلم‌های تکمیل‌شده</small></article>
+          <article class="stat-card"><div class="stat-top"><span>در حال تماشا</span><span class="stat-symbol violet">◷</span></div><strong id="stat-watching">۰</strong><small>سریال‌های در جریان</small></article>
+          <article class="stat-card"><div class="stat-top"><span>در صف تماشا</span><span class="stat-symbol amber">＋</span></div><strong id="stat-watchlist">۰</strong><small>برای بعداً</small></article>
+        </section>
+
+        <section class="library-section">
+          <div class="section-heading"><div><div class="eyebrow">YOUR COLLECTION</div><h2 id="section-title">همه عناوین</h2></div><div class="result-count" id="result-count">۰ عنوان</div></div>
+          <div class="toolbar">
+            <label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="جست‌وجوی نام فیلم یا سریال…" autocomplete="off"><kbd>Ctrl K</kbd></label>
+            <select id="type-filter" aria-label="نوع محتوا"><option value="all">فیلم و سریال</option><option value="movie">فقط فیلم</option><option value="tv">فقط سریال</option></select>
+            <select id="sort-filter" aria-label="مرتب‌سازی"><option value="title">مرتب‌سازی: نام</option><option value="year-desc">سال: جدید به قدیم</option><option value="year-asc">سال: قدیم به جدید</option><option value="rating-desc">امتیاز TMDB</option><option value="added-desc">تازه اضافه‌شده</option></select>
+            <button class="secondary-button enrich-button" id="enrich-btn">✧ تکمیل اطلاعات</button>
+            <div class="view-toggle"><button class="view-btn active" data-layout="grid" aria-label="نمایش شبکه‌ای">▦</button><button class="view-btn" data-layout="list" aria-label="نمایش فهرستی">☷</button></div>
+          </div>
+          <div class="active-filters" id="active-filters"></div>
+          <div id="collection" class="movie-grid" aria-live="polite"></div>
+          <div class="pagination-row" id="pagination-row"><button class="secondary-button" id="show-more">نمایش موارد بیشتر</button></div>
+        </section>
+      </section>
+      <footer class="app-footer"><span>ساخته‌شده برای آرشیو شخصی تو</span><span>پوسترها و اطلاعات تکمیلی: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a></span></footer>
+    </main>
+  </div>
+  <div class="mobile-overlay" id="mobile-overlay"></div>
+
+  <dialog class="modal" id="edit-modal">
+    <form id="edit-form" class="modal-form">
+      <div class="modal-head"><div><div class="eyebrow">LIBRARY ITEM</div><h2 id="edit-heading">افزودن عنوان</h2></div><button type="button" class="close-button" data-close="edit-modal">×</button></div>
+      <input type="hidden" id="item-id">
+      <div class="form-grid">
+        <label class="field full"><span>نام فیلم یا سریال <b>*</b></span><input id="item-title" required maxlength="180" placeholder="مثلاً Interstellar"></label>
+        <label class="field"><span>نوع محتوا</span><select id="item-type"><option value="movie">فیلم</option><option value="tv">سریال</option></select></label>
+        <label class="field"><span>وضعیت تماشا</span><select id="item-status"><option value="watchlist">برای تماشا</option><option value="watching">در حال تماشا</option><option value="watched">تماشا شده</option><option value="paused">متوقف‌شده</option><option value="ended">پایان‌یافته</option></select></label>
+        <label class="field"><span>سال انتشار</span><input id="item-year" type="number" min="1870" max="2100" placeholder="مثلاً 2024"></label>
+        <label class="field"><span>امتیاز شخصی (از ۱۰)</span><input id="item-user-rating" type="number" min="0" max="10" step="0.1" placeholder="اختیاری"></label>
+        <label class="field"><span>فصل</span><input id="item-season" type="number" min="0" placeholder="اختیاری"></label>
+        <label class="field"><span>آخرین قسمت</span><input id="item-episode" type="number" min="0" placeholder="اختیاری"></label>
+        <label class="field full checkbox-field"><span><input type="checkbox" id="item-is-anime"> این عنوان انیمه است</span></label>
+        <label class="field full"><span>ژانرها (با ویرگول جدا کن)</span><input id="item-genres" placeholder="درام، علمی‌تخیلی، معمایی"></label>
+        <label class="field full"><span>لینک پوستر (اختیاری)</span><input id="item-poster" type="url" placeholder="https://..."></label>
+        <label class="field full"><span>خلاصه / یادداشت شخصی</span><textarea id="item-overview" rows="3" placeholder="خلاصه داستان یا یادداشت تو…"></textarea></label>
+      </div>
+      <div class="modal-divider"></div>
+      <div class="tmdb-lookup"><div><strong>دریافت اطلاعات از TMDB</strong><small>با اتصال API، عنوان، سال، پوستر، امتیاز و خلاصه را خودکار پر کن.</small></div><button type="button" class="secondary-button" id="tmdb-search-open">⌕ جست‌وجو در TMDB</button></div>
+      <div class="modal-actions"><button type="button" class="secondary-button" data-close="edit-modal">انصراف</button><button type="submit" class="primary-button">ذخیره عنوان</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="modal settings-modal" id="settings-modal">
+    <div class="modal-head"><div><div class="eyebrow">PREFERENCES</div><h2>تنظیمات برنامه</h2></div><button class="close-button" data-close="settings-modal">×</button></div>
+    <div class="settings-block"><h3>اتصال به TMDB</h3><p>برای جست‌وجوی عنوان‌ها و دریافت پوستر و اطلاعات، توکن شخصی TMDB Read Access Token را وارد کن. این توکن فقط در حافظه همین مرورگر ذخیره می‌شود و داخل پروژه یا فایل پشتیبان قرار نمی‌گیرد.</p>
+      <label class="field"><span>API Read Access Token</span><input type="password" id="tmdb-token" autocomplete="off" placeholder="توکن شخصی TMDB"></label>
+      <label class="field"><span>زبان اطلاعات دریافتی</span><select id="tmdb-language"><option value="fa-IR">فارسی (در صورت موجود بودن)</option><option value="en-US">English</option></select></label>
+      <div class="settings-actions"><button class="secondary-button" id="clear-token">حذف توکن</button><button class="primary-button" id="save-settings">ذخیره تنظیمات</button></div>
+      <div class="help-note">دریافت توکن: <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">تنظیمات API در TMDB</a>. برای استفاده غیرتجاری، شرایط و الزام درج اعتبار TMDB را بخوان.</div>
+    </div>
+    <div class="settings-block"><h3>مدیریت اطلاعات و پشتیبان محلی</h3><p>قالب Markdown اختصاصی Frame برای انتقال و ویرایش آرشیو است. تغییرات در نسخه‌های نصب‌شدنی به‌صورت رویدادهای کوچک در پوشهٔ خصوصی برنامه ثبت می‌شوند.</p><div class="settings-actions"><button class="secondary-button" id="settings-export-md">⇩ خروجی Frame Markdown (.md)</button><button class="secondary-button" id="settings-export">⇩ خروجی JSON</button><button class="secondary-button" id="settings-import">⇧ وارد کردن فایل</button></div><p class="help-note" id="storage-location">محل ذخیره‌سازی در حال بررسی…</p><div class="settings-actions"><button class="secondary-button" id="open-storage-folder" disabled>باز کردن پوشهٔ پشتیبان</button></div></div>
+    <div class="settings-block"><h3>اعتبار و منابع</h3><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>در صورت فعال‌کردن TMDB، طبق راهنمای رسمی باید یکی از لوگوهای تأییدشدهٔ TMDB نیز در این بخش نمایش داده شود. <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener">دریافت لوگوی رسمی و راهنمای انتساب</a>.</p><p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p></div>
+    <div class="settings-block"><h3>حریم خصوصی</h3><p class="privacy-explain">آرشیو همیشه در IndexedDB برای استفادهٔ آفلاین نگهداری می‌شود. در EXE یک پوشهٔ Frame Archive در Documents و در APK فضای داخلی اختصاصی برنامه برای پشتیبان رویدادی استفاده می‌شود. نسخهٔ وب فقط به IndexedDB و فایل خروجی دسترسی دارد.</p></div>
+    <div class="settings-close"><button class="primary-button" data-close="settings-modal">تمام</button></div>
+  </dialog>
+
+  <dialog class="modal tmdb-modal" id="tmdb-modal">
+    <div class="modal-head"><div><div class="eyebrow">TMDB DISCOVERY</div><h2>جست‌وجوی اطلاعات</h2></div><button class="close-button" data-close="tmdb-modal">×</button></div>
+    <div class="tmdb-search-row"><input id="tmdb-query" type="search" placeholder="نام فیلم یا سریال…"><select id="tmdb-type"><option value="movie">فیلم</option><option value="tv">سریال</option></select><button class="primary-button" id="tmdb-search-btn">جست‌وجو</button></div>
+    <div id="tmdb-results" class="tmdb-results"><div class="empty-state compact">برای شروع، نام عنوان را جست‌وجو کن.</div></div>
+    <p class="tmdb-credit">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+  </dialog>
+
+  <dialog class="modal enrich-modal" id="enrich-modal">
+    <div class="modal-head"><div><div class="eyebrow">LIBRARY ENRICHMENT</div><h2>تکمیل اطلاعات با TMDB</h2></div><button class="close-button" data-close="enrich-modal">×</button></div>
+    <div class="enrich-progress-line"><span id="enrich-progress-label">آماده‌سازی…</span><span id="enrich-progress-count">۰ / ۰</span></div>
+    <div class="enrich-progress"><span id="enrich-progress-bar"></span></div>
+    <div class="enrich-current"><small id="enrich-current-type">عنوان فعلی</small><strong id="enrich-current-title">—</strong><span id="enrich-current-state">—</span></div>
+    <div class="tmdb-search-row enrich-search-row"><input id="enrich-query" type="search" placeholder="اصلاح عبارت جست‌وجو…"><button class="primary-button" id="enrich-search-btn">جست‌وجو</button></div>
+    <div id="enrich-results" class="tmdb-results"><div class="empty-state compact">نتایج TMDB در این بخش نمایش داده می‌شوند.</div></div>
+    <div class="modal-actions enrich-actions"><button type="button" class="secondary-button" id="enrich-skip">رد کردن این عنوان ←</button><button type="button" class="secondary-button" data-close="enrich-modal">ذخیره و خروج</button></div>
+    <p class="help-note">فقط نتیجه‌ای را انتخاب کن که مطمئنی با عنوان آرشیوت یکی است. نام و وضعیت شخصی عنوان تغییر نمی‌کند؛ پوستر و اطلاعات TMDB به آن متصل می‌شوند.</p>
+  </dialog>
+
+  <input id="import-file" type="file" accept=".md,.json,.csv,text/markdown,application/json,text/csv" hidden>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
