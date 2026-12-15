@@ -56,7 +56,7 @@
   },
   "dependencies": {
     "@capacitor/filesystem": "^8.1.6",
-    "firebase": "^13.5.0",
+    "firebase": "12.19.0",
     "@capacitor-firebase/authentication": "8.7.0"
   }
 }
