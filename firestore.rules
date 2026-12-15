@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validLibraryItem(itemId) {
+      return request.resource.data.keys().hasOnly([
+        'id', 'title', 'mediaType', 'status', 'year', 'season', 'episode',
+        'userRating', 'tmdbRating', 'overview', 'posterPath', 'posterUrl',
+        'tmdbId', 'imdbId', 'isAnime', 'genres', 'originalTitle',
+        'originalLanguage', 'addedAt', 'updatedAt', 'deleted'
+      ])
+      && request.resource.data.id == itemId
+      && request.resource.data.title is string
+      && request.resource.data.title.size() > 0
+      && request.resource.data.title.size() <= 180
+      && request.resource.data.mediaType in ['movie', 'tv']
+      && request.resource.data.status in ['watchlist', 'watching', 'watched', 'paused', 'ended']
+      && request.resource.data.updatedAt is string
+      && request.resource.data.updatedAt.size() <= 40
+      && request.resource.data.isAnime is bool
+      && request.resource.data.genres is list
+      && (!('deleted' in request.resource.data) || request.resource.data.deleted == false);
+    }
+
+    function validTombstone(itemId) {
+      return request.resource.data.keys().hasOnly(['id', 'deleted', 'updatedAt'])
+      && request.resource.data.id == itemId
+      && request.resource.data.deleted == true
+      && request.resource.data.updatedAt is string
+      && request.resource.data.updatedAt.size() <= 40;
+    }
+
+    match /users/{userId}/library/{itemId} {
+      allow read: if owns(userId);
+      allow create, update: if owns(userId) && (validLibraryItem(itemId) || validTombstone(itemId));
+      // Deletions are represented by tombstone documents so they sync to offline devices.
+      allow delete: if false;
+    }
+
+    // No other user data paths are exposed in this release.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10131c">
   <meta name="description" content="آرشیو شخصی فیلم و سریال؛ آفلاین، خصوصی و متن‌باز">
-  <title>Frame — آرشیو فیلم و سریال</title>
+  <title>KinoKeeps — آرشیو شخصی فیلم و سریال</title>
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
@@ -13,9 +13,9 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#home" aria-label="صفحه اصلی Frame">
-        <span class="brand-mark">F</span>
-        <span><strong>FRAME</strong><small>PERSONAL WATCH ARCHIVE</small></span>
+      <a class="brand" href="#home" aria-label="صفحه اصلی KinoKeeps">
+        <span class="brand-mark">K</span>
+        <span><strong>KINOKEEPS</strong><small>YOUR PERSONAL WATCH ARCHIVE</small></span>
       </a>
       <div class="side-label">کتابخانه</div>
       <nav class="nav-list" aria-label="ناوبری اصلی">
@@ -33,7 +33,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="privacy-card"><span class="privacy-dot"></span><div><strong>اطلاعاتت خصوصی می‌ماند</strong><small>ذخیره محلی و پشتیبان خصوصی</small></div></div>
-        <div class="version">FRAME · نسخه ۱.۳</div>
+        <div class="version">KINOKEEPS · نسخه ۱.۴</div>
       </div>
     </aside>
 
@@ -42,7 +42,7 @@
         <button class="mobile-menu" id="mobile-menu" aria-label="باز کردن منو">☰</button>
         <div class="breadcrumb"><span>کتابخانه من</span><i>/</i><strong id="breadcrumb-title">همه عناوین</strong></div>
         <div class="top-actions">
-          <span class="offline-pill"><span></span> ذخیره محلی</span>
+          <span class="offline-pill" id="cloud-status-pill"><span></span><i>ذخیره محلی</i></span>
           <button class="icon-button" id="settings-top" aria-label="تنظیمات" title="تنظیمات">⚙</button>
           <button class="primary-button" id="add-top"><span>＋</span> افزودن عنوان</button>
         </div>
@@ -105,15 +105,27 @@
 
   <dialog class="modal settings-modal" id="settings-modal">
     <div class="modal-head"><div><div class="eyebrow">PREFERENCES</div><h2>تنظیمات برنامه</h2></div><button class="close-button" data-close="settings-modal">×</button></div>
-    <div class="settings-block"><h3>اتصال به TMDB</h3><p>برای جست‌وجوی عنوان‌ها و دریافت پوستر و اطلاعات، توکن شخصی TMDB Read Access Token را وارد کن. این توکن فقط در حافظه همین مرورگر ذخیره می‌شود و داخل پروژه یا فایل پشتیبان قرار نمی‌گیرد.</p>
+    <div class="settings-block account-settings" id="account-settings">
+      <h3>حساب و همگام‌سازی ابری</h3>
+      <p>با حساب Google وارد شو تا آرشیو KinoKeeps به‌صورت خصوصی بین دستگاه‌ها همگام شود. کتابخانه محلی حتی بدون اینترنت در دسترس می‌ماند.</p>
+      <div class="cloud-status-box" id="cloud-status" role="status" aria-live="polite">در حال آماده‌سازی اتصال امن…</div>
+      <div class="cloud-user" id="cloud-account" hidden></div>
+      <div class="settings-actions cloud-actions">
+        <button class="primary-button" id="google-signin" type="button">ورود با Google</button>
+        <button class="secondary-button" id="cloud-sync" type="button" hidden>همگام‌سازی اکنون</button>
+        <button class="secondary-button" id="google-signout" type="button" hidden>خروج از حساب</button>
+      </div>
+      <p class="help-note">رمز Google در KinoKeeps دریافت یا ذخیره نمی‌شود. اطلاعات هر حساب در مسیر اختصاصی UID خودش در Firestore قرار می‌گیرد. همگام‌سازی اولیه به اینترنت نیاز دارد؛ پس از آن تغییرات آفلاین هنگام اتصال بعدی ارسال می‌شوند.</p>
+    </div>
+    <div class="settings-block"><h3>اتصال به TMDB</h3><p>برای جست‌وجوی عنوان‌ها و دریافت پوستر و اطلاعات، توکن شخصی TMDB Read Access Token را وارد کن. این توکن فقط در تنظیمات محلی همین مرورگر ذخیره می‌شود و داخل پروژه یا فایل پشتیبان قرار نمی‌گیرد.</p>
       <label class="field"><span>API Read Access Token</span><input type="password" id="tmdb-token" autocomplete="off" placeholder="توکن شخصی TMDB"></label>
       <label class="field"><span>زبان اطلاعات دریافتی</span><select id="tmdb-language"><option value="fa-IR">فارسی (در صورت موجود بودن)</option><option value="en-US">English</option></select></label>
       <div class="settings-actions"><button class="secondary-button" id="clear-token">حذف توکن</button><button class="primary-button" id="save-settings">ذخیره تنظیمات</button></div>
       <div class="help-note">دریافت توکن: <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">تنظیمات API در TMDB</a>. برای استفاده غیرتجاری، شرایط و الزام درج اعتبار TMDB را بخوان.</div>
     </div>
-    <div class="settings-block"><h3>مدیریت اطلاعات و پشتیبان محلی</h3><p>قالب Markdown اختصاصی Frame برای انتقال و ویرایش آرشیو است. تغییرات در نسخه‌های نصب‌شدنی به‌صورت رویدادهای کوچک در پوشهٔ خصوصی برنامه ثبت می‌شوند.</p><div class="settings-actions"><button class="secondary-button" id="settings-export-md">⇩ خروجی Frame Markdown (.md)</button><button class="secondary-button" id="settings-export">⇩ خروجی JSON</button><button class="secondary-button" id="settings-import">⇧ وارد کردن فایل</button></div><p class="help-note" id="storage-location">محل ذخیره‌سازی در حال بررسی…</p><div class="settings-actions"><button class="secondary-button" id="open-storage-folder" disabled>باز کردن پوشهٔ پشتیبان</button></div></div>
+    <div class="settings-block"><h3>مدیریت اطلاعات و پشتیبان محلی</h3><p>قالب Markdown اختصاصی KinoKeeps برای انتقال و ویرایش آرشیو است. تغییرات در نسخه‌های نصب‌شدنی به‌صورت رویدادهای کوچک در پوشهٔ خصوصی برنامه ثبت می‌شوند.</p><div class="settings-actions"><button class="secondary-button" id="settings-export-md">⇩ خروجی KinoKeeps Markdown (.md)</button><button class="secondary-button" id="settings-export">⇩ خروجی JSON</button><button class="secondary-button" id="settings-import">⇧ وارد کردن فایل</button></div><p class="help-note" id="storage-location">محل ذخیره‌سازی در حال بررسی…</p><div class="settings-actions"><button class="secondary-button" id="open-storage-folder" disabled>باز کردن پوشهٔ پشتیبان</button></div></div>
     <div class="settings-block"><h3>اعتبار و منابع</h3><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>در صورت فعال‌کردن TMDB، طبق راهنمای رسمی باید یکی از لوگوهای تأییدشدهٔ TMDB نیز در این بخش نمایش داده شود. <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener">دریافت لوگوی رسمی و راهنمای انتساب</a>.</p><p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener">The Movie Database (TMDB)</a></p></div>
-    <div class="settings-block"><h3>حریم خصوصی</h3><p class="privacy-explain">آرشیو همیشه در IndexedDB برای استفادهٔ آفلاین نگهداری می‌شود. در EXE یک پوشهٔ Frame Archive در Documents و در APK فضای داخلی اختصاصی برنامه برای پشتیبان رویدادی استفاده می‌شود. نسخهٔ وب فقط به IndexedDB و فایل خروجی دسترسی دارد.</p></div>
+    <div class="settings-block"><h3>حریم خصوصی</h3><p class="privacy-explain">آرشیو همیشه در IndexedDB برای استفادهٔ آفلاین نگهداری می‌شود. در EXE یک پوشهٔ KinoKeeps Archive در Documents و در APK پوشهٔ خصوصی KinoKeepsArchive در فضای داخلی برنامه برای پشتیبان رویدادی استفاده می‌شود. نسخهٔ وب فقط به IndexedDB و فایل خروجی دسترسی دارد.</p></div>
     <div class="settings-close"><button class="primary-button" data-close="settings-modal">تمام</button></div>
   </dialog>
 
@@ -137,6 +149,7 @@
 
   <input id="import-file" type="file" accept=".md,.json,.csv,text/markdown,application/json,text/csv" hidden>
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <script src="./assets/firebase-bridge.js" defer></script>
   <script src="./app.js" defer></script>
 </body>
 </html>

@@ -4,16 +4,25 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 
-const HOST = '127.0.0.1';
+const HOST = 'localhost';
 const PORT = 41783; // fixed origin keeps IndexedDB data persistent between launches
 const ROOT = app.getAppPath();
-const archiveDir = () => path.join(app.getPath('documents'), 'Frame Archive');
+const archiveDir = () => path.join(app.getPath('documents'), 'KinoKeeps Archive');
+const legacyArchiveDir = () => path.join(app.getPath('documents'), 'Frame Archive');
 const snapshotFile = () => path.join(archiveDir(), 'snapshot.json.gz');
 const eventsFile = () => path.join(archiveDir(), 'changes.ndjson');
 
 async function ensureArchiveDir() {
   const dir = archiveDir();
   await fs.promises.mkdir(dir, { recursive: true });
+  // Preserve backups created by older Frame-branded builds.
+  for (const name of ['snapshot.json.gz', 'changes.ndjson']) {
+    const destination = path.join(dir, name);
+    try { await fs.promises.access(destination); continue; } catch {}
+    try { await fs.promises.copyFile(path.join(legacyArchiveDir(), name), destination); } catch (error) {
+      if (error.code !== 'ENOENT') console.warn(`Could not migrate legacy archive file ${name}:`, error.message);
+    }
+  }
   return dir;
 }
 
@@ -26,12 +35,12 @@ function registerArchiveHandlers() {
       const text = zlib.gunzipSync(compressed).toString('utf8');
       snapshot = JSON.parse(text);
     } catch (error) {
-      if (error.code !== 'ENOENT') console.warn('Could not read Frame snapshot:', error.message);
+      if (error.code !== 'ENOENT') console.warn('Could not read KinoKeeps snapshot:', error.message);
     }
     let events = '';
     try { events = await fs.promises.readFile(eventsFile(), 'utf8'); }
     catch (error) { if (error.code !== 'ENOENT') console.warn('Could not read Frame events:', error.message); }
-    return { snapshot, events, hasSnapshot: Array.isArray(snapshot), location: dir };
+    return { snapshot, events, hasSnapshot: Array.isArray(snapshot) || Array.isArray(snapshot?.items), location: dir };
   });
 
   ipcMain.handle('frame:archive:snapshot', async (_event, compactJson) => {
@@ -113,6 +122,7 @@ async function createWindow() {
     minWidth: 900,
     minHeight: 650,
     backgroundColor: '#10131c',
+    title: 'KinoKeeps',
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -122,6 +132,9 @@ async function createWindow() {
     }
   });
   win.webContents.setWindowOpenHandler(({ url }) => {
+    const firebaseAuthPopup = url.startsWith('https://frame-personal-archive.firebaseapp.com/__/auth/handler')
+      || url.startsWith('https://accounts.google.com/');
+    if (firebaseAuthPopup) return { action: 'allow' };
     if (url.startsWith('https://') || url.startsWith('http://')) shell.openExternal(url);
     return { action: 'deny' };
   });

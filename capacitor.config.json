@@ -1,8 +1,16 @@
 {
-  "appId": "com.frame.personalarchive",
-  "appName": "Frame Archive",
+  "appId": "com.kinokeeps.app",
+  "appName": "KinoKeeps",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": false,
+      "providers": [
+        "google.com"
+      ]
+    }
   }
 }

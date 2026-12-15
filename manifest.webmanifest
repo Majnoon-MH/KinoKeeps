@@ -1,7 +1,7 @@
 {
-  "name": "Frame — Personal Watch Archive",
-  "short_name": "Frame",
-  "description": "Private, offline-first movie and TV archive",
+  "name": "KinoKeeps — Personal Movie & Series Archive",
+  "short_name": "KinoKeeps",
+  "description": "Private, offline-first movie, series and anime archive",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",
@@ -9,5 +9,12 @@
   "display": "standalone",
   "background_color": "#10131c",
   "theme_color": "#10131c",
-  "icons": [{"src":"./assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }

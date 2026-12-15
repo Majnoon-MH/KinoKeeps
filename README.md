@@ -1,6 +1,15 @@
-# Frame — Personal Movie, TV & Anime Archive
+# KinoKeeps — Personal Movie, TV & Anime Archive
 
-Frame is a local-first personal watch archive. Your library and viewing status stay on the device and can be viewed or edited offline. TMDB is optional and is used only for online search and fresh metadata/poster lookups.
+KinoKeeps is a local-first personal watch archive. Your library and viewing status stay on the device and can be viewed or edited offline. TMDB is optional and is used only for online search and fresh metadata/poster lookups.
+
+
+## Run locally on Windows
+
+1. Install Node.js LTS.
+2. Double-click `run-local.bat`; on first run it installs dependencies and builds the Firebase bridge.
+3. The app opens at `http://localhost:8000`. Ensure `localhost` is listed in Firebase Authentication authorized domains for Google sign-in.
+
+To run the Electron desktop build from a terminal in the project folder: `npm install`, then `npm run start:desktop`.
 
 ## Features
 
@@ -9,8 +18,8 @@ Frame is a local-first personal watch archive. Your library and viewing status s
 - Add/edit titles, year, genres, personal rating, season, and episode.
 - Optional TMDB lookup for posters, synopsis, genres, and public rating.
 - Manual, step-by-step TMDB matching for imported titles to avoid linking similarly named items incorrectly.
-- Import/export the plain-text `Frame Archive Markdown v1` format (`.md`).
-- Import IMDb-exported CSV and Frame JSON backups.
+- Import/export the plain-text `KinoKeeps Archive Markdown v1` format (`.md`).
+- Import IMDb-exported CSV and KinoKeeps JSON backups.
 - Local storage via IndexedDB on web and an app-specific data folder in installed builds.
 - Incremental backup: append only a compact patch for each changed item to `changes.ndjson`.
 - Automatic snapshot compaction after 100 events to keep the change log bounded.
@@ -21,9 +30,9 @@ Frame is a local-first personal watch archive. Your library and viewing status s
 
 The private `Frame-TVtime-Archive.md` file is delivered separately from this public project. Do not commit it to GitHub.
 
-1. Launch Frame.
+1. Launch KinoKeeps.
 2. Choose **Import archive**.
-3. Select `Frame-TVtime-Archive.md`.
+3. Select `Frame-TVtime-Archive.md` (the legacy Frame-format file remains supported).
 4. Frame imports 1,404 titles with stable IDs.
 
 The workbook was mapped as follows:
@@ -46,7 +55,7 @@ See `FRAME-MARKDOWN-FORMAT.md` for the schema. Re-importing the same Markdown fi
 
 ### Windows EXE
 
-The app creates `Documents/Frame Archive`:
+The app creates `Documents/KinoKeeps Archive`:
 
 - `snapshot.json.gz`: the latest compressed library snapshot.
 - `changes.ndjson`: small per-item changes such as status, season, episode, and deletion.
@@ -55,7 +64,7 @@ Normal edits append one compact JSON event instead of rewriting the entire libra
 
 ### Android APK
 
-The app uses the private `Directory.Data/FrameArchive` location. These files are in the app-specific internal storage and are not normally visible in a public file manager. They may be deleted when the app is uninstalled or its data is cleared, so keep an exported Markdown or JSON backup somewhere else.
+The app uses the private `Directory.Data/KinoKeepsArchive` location. These files are in the app-specific internal storage and are not normally visible in a public file manager. They may be deleted when the app is uninstalled or its data is cleared, so keep an exported Markdown or JSON backup somewhere else.
 
 On Android, the snapshot is compact minified JSON and the change log is NDJSON. On Windows, the snapshot is gzip-compressed.
 
@@ -110,10 +119,21 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## Firebase and cloud sync
 
-The Firebase project has been created, and the user enabled Google sign-in provider and Firestore in the console. However, the app has not yet been connected to the actual Firebase configuration or secured Firestore rules. Google login and cross-device cloud sync are therefore not enabled in this version. Until authentication and security rules are implemented and tested, the library remains local.
+Firebase Web configuration, Google sign-in, and per-item Firestore sync are implemented in the source. The local IndexedDB library remains the source of truth for offline use. Each account stores its documents at `users/{uid}/library/{itemId}`; pending offline deletions are retained locally and uploaded as tombstones when connectivity returns. A local installation is bound to its first cloud UID; signing in with another Google account blocks sync to prevent cross-account archive leakage.
+
+Before cloud sync can work, publish the repository's `firestore.rules` in Firebase Console → Firestore Database → Rules. Until then, the current deny-all rules correctly block cloud reads and writes. The Android workflow is manual-only and additionally requires an Android app registration, SHA-1/SHA-256 fingerprints, and two GitHub Actions secrets; it will not fail on ordinary pushes before those secrets are configured. Electron Google sign-in is included as a popup path but is not yet validated; Google may reject embedded user agents, so do not treat Windows cloud sign-in as confirmed until tested on the generated installer.
 
 ## Privacy
 
-- `Frame-TVtime-Archive.md` contains personal viewing history. Never add it to a public GitHub repository.
+- Your private TVtime Markdown archive contains personal viewing history. Never add it to a public GitHub repository.
 - Do not commit TMDB tokens or other private configuration.
 - `.gitignore` excludes known local archive exports and private data files.
+
+
+## Google sign-in and cloud sync
+
+Version 1.4.1 adds Google Firebase Authentication, local pending-delete tombstones, and per-item Cloud Firestore sync under `users/{uid}/library/{itemId}`, and persistent Firestore offline cache while retaining IndexedDB as the local library. Publish `firestore.rules` in Firebase Console before signing in.
+
+Run `npm install` and then `npm run build:web` before local web/Electron runs. The public Firebase Web configuration is defined in `scripts/firebase-bridge-entry.js`; it is not a private server key.
+
+For Android native Google sign-in, register package `com.kinokeeps.app` in Firebase, add SHA-1/SHA-256 certificate fingerprints, download `google-services.json`, and configure both `GOOGLE_SERVICES_JSON_BASE64` and `ANDROID_DEBUG_KEYSTORE_BASE64` as GitHub Actions secrets. See `FIREBASE-SETUP-fa.md`.

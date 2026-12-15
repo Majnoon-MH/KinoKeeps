@@ -12,3 +12,6 @@
 @media(max-width:720px){.enrich-button{flex:1}.toolbar .view-toggle{margin-right:0}.enrich-search-row input{flex-basis:100%}}
 
 .checkbox-field>span{display:flex;align-items:center;gap:9px;cursor:pointer}.checkbox-field input[type=checkbox]{width:auto;accent-color:#9b8be9}
+
+/* KinoKeeps account and cloud sync */
+.cloud-status-box{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#171e2a;color:#aab7ca;font-size:10px;line-height:1.9;margin:12px 0}.cloud-status-box[data-state=success]{border-color:#315c4d;background:#172b27;color:#a9dfc4}.cloud-status-box[data-state=error]{border-color:#70434d;background:#2b1d25;color:#f0b5bf}.cloud-status-box[data-state=syncing]{border-color:#514879;background:#24213a;color:#c9c0ff}.cloud-user{font-size:10px;color:#c5bafa;margin:0 0 11px;direction:ltr;text-align:left;overflow-wrap:anywhere}.offline-pill[data-state=error]{color:#f0a8b1}.offline-pill[data-state=success]{color:#9fe0c0}.offline-pill[data-state=syncing]{color:#c7bcff}.offline-pill i{font-style:normal}

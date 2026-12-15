@@ -1,39 +1,33 @@
-# Frame Archive Markdown v1
+# KinoKeeps Archive Markdown v1
 
-Frame's `.md` import format is a plain-text, human-editable archive. It can be exported from Frame or generated from a spreadsheet.
+KinoKeeps imports and exports a plain-text Markdown archive. The current marker is `<!-- kinokeeps-archive-v1 -->`. For backward compatibility it also imports the previous `<!-- frame-archive-v1 -->` marker and `frame:` item metadata.
 
-## Required header
-
-```markdown
-# Frame Archive
-<!-- frame-archive-v1 -->
-```
-
-## Supported sections
-
-| Section | Media type | Status |
-|---|---|---|
-| `movies-to-watch` | movie | `watchlist` |
-| `series-to-watch` | tv | `watchlist` |
-| `currently-watching` | tv | `watching` |
-| `watched-movies` | movie | `watched` |
-| `paused-series` | tv | `paused` |
-| `ended-series` | tv | `ended` |
-
-Each title is a Markdown list item. A trailing HTML comment carries stable identity and optional fields without cluttering the visible title:
+## Example
 
 ```markdown
+# KinoKeeps Archive
+<!-- kinokeeps-archive-v1 -->
+
+## movies-to-watch
+- Interstellar <!-- kinokeeps:id=movie-001;y=2014 -->
+
 ## currently-watching
-- One Piece <!-- frame:id=now-001;s=23;e=1181 -->
-
-## watched-movies
-- Interstellar <!-- frame:id=movie-001;y=2014;r=10;tmdb=157336 -->
+- One Piece <!-- kinokeeps:id=series-001;s=23;e=1181 -->
 ```
 
-Metadata keys: `id` (stable item ID), `s` (season), `e` (episode), `y` (release year), `r` (personal rating), `tmdb` (TMDB ID), `imdb` (IMDb ID), and `anime=1` (anime flag).
+## Sections
 
-Frame preserves repeated titles when they have distinct IDs. Re-importing the same file can update existing entries by ID instead of duplicating them. The app uses a compressed baseline plus one short NDJSON patch per change in native builds, and compacts the change log into a fresh baseline after 100 events. When the file has no ID metadata, Frame creates predictable IDs by section and row order.
+| Section | Media type | Watch status |
+|---|---|---|
+| `movies-to-watch` | movie | watchlist |
+| `series-to-watch` | tv | watchlist |
+| `currently-watching` | tv | watching |
+| `watched-movies` | movie | watched |
+| `paused-series` | tv | paused |
+| `ended-series` | tv | ended |
 
-## Privacy
+## Item metadata
 
-An archive Markdown file contains personal viewing history. Do not commit it to a public GitHub repository. The project `.gitignore` excludes common exported archive names.
+Each title is a Markdown list item. Optional metadata is stored in an HTML comment after the title: `id`, `s` (season), `e` (episode), `y` (year), `r` (personal rating), `tmdb`, `imdb`, and `anime=1`. Keep IDs when editing or reordering titles; stable IDs allow imports to update existing records without creating duplicates.
+
+An exported archive may contain personal viewing history. Never commit your own archive file to a public GitHub repository.
