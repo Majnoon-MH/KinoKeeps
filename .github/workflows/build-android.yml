@@ -1,17 +1,7 @@
-name: Build Android APK
+name: Build KinoKeeps Android APK
 on:
+  # Run manually only after the Firebase Android app and GitHub Actions secrets exist.
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'app.js'
-      - 'electron/preload.cjs'
-      - 'styles.css'
-      - 'capacitor.config.json'
-      - 'package.json'
-      - 'scripts/**'
-      - '.github/workflows/build-android.yml'
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,11 +20,28 @@ jobs:
       - run: npm install
       - run: npm run build:web
       - run: npx cap add android
+      - run: node scripts/configure-android.mjs
+      - name: Add Firebase Android configuration and stable debug key
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            echo "::error::Add GOOGLE_SERVICES_JSON_BASE64 in GitHub Actions secrets. See FIREBASE-SETUP-fa.md."
+            exit 1
+          fi
+          if [ -z "$ANDROID_DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::error::Add ANDROID_DEBUG_KEYSTORE_BASE64 in GitHub Actions secrets so the Android signing fingerprint remains stable. See FIREBASE-SETUP-fa.md."
+            exit 1
+          fi
+          echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
+          mkdir -p "$HOME/.android"
+          echo "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
       - run: npx cap sync android
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Frame-Android-APK
+          name: KinoKeeps-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

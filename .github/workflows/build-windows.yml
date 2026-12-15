@@ -1,4 +1,4 @@
-name: Build Windows EXE
+name: Build KinoKeeps Windows EXE
 on:
   workflow_dispatch:
   push:
@@ -6,10 +6,11 @@ on:
     paths:
       - 'index.html'
       - 'app.js'
-      - 'electron/preload.cjs'
       - 'styles.css'
       - 'electron/**'
+      - 'assets/**'
       - 'package.json'
+      - 'scripts/**'
       - '.github/workflows/build-windows.yml'
 jobs:
   build:
@@ -20,9 +21,10 @@ jobs:
         with:
           node-version: 24
       - run: npm install
+      - run: npm run build:web
       - run: npm run dist:win
       - uses: actions/upload-artifact@v4
         with:
-          name: Frame-Windows-EXE
+          name: KinoKeeps-Windows-EXE
           path: dist/*.exe
           if-no-files-found: error
